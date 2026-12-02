@@ -6,7 +6,7 @@
  */
 import type { Contact, DecisionStatus, Milestone, Project, Subtask, SubtaskStatus } from "./types";
 import { safeHref } from "./safeUrl";
-import { TASK_STATUS_LABEL, parseTimestamp } from "../components/ui";
+import { PROJECT_TYPE_LABEL, TASK_STATUS_LABEL, parseTimestamp } from "../components/ui";
 import { nextActionSubtasks } from "../pages/projects/NextActionsSection";
 import { assigneeAvatar, findProjectContact, projectContactPool } from "./projectContacts";
 import { applyManualOrder } from "./manualOrder";
@@ -400,10 +400,17 @@ export function exportProjectHtmlV2(project: Project, contacts: Contact[], feedb
     ? ""
     : `<a href="#v2-band-businesscase" onclick="var d=document.getElementById('v2-band-businesscase');if(d)d.open=true" style="display:inline-block;margin-top:${project.desc ? "12px" : "0"};font-family:${FONT};font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:${C.accent}">Jump to business case ↓</a>`;
 
+  // Project type and tier as subtext under the title, e.g. "Strategic project · Tier 1". Omitted when neither is set.
+  const typeTierText = [
+    project.projectType ? PROJECT_TYPE_LABEL[project.projectType] : "",
+    project.tier ? `Tier ${project.tier}` : "",
+  ].filter(Boolean).join(" · ");
+
   const bandB = `
   <div class="v2-2col v2-band-b" style="border-bottom:2px solid ${C.divider}">
     <div style="padding:40px 32px 32px">
-      <h1 class="v2-h1" style="font-size:64px;line-height:1;letter-spacing:-0.03em;margin:0 0 16px">${esc(project.title)}</h1>
+      <h1 class="v2-h1" style="font-size:64px;line-height:1;letter-spacing:-0.03em;margin:0 0 ${typeTierText ? "10px" : "16px"}">${esc(project.title)}</h1>
+      ${typeTierText ? `<div style="font-size:15px;font-weight:600;color:${C.n700};margin:0 0 16px">${esc(typeTierText)}</div>` : ""}
       ${descHtml}
       ${businessCaseLinkHtml}
     </div>
