@@ -586,7 +586,7 @@ export function exportProjectHtmlV2(project: Project, contacts: Contact[], feedb
       ${execUpdate ? `
       <div>
         <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-bottom:18px">Executive update · ${esc(execUpdate.when)}${sectionMailLink("Executive update", linksAsPlainText(execUpdate.text), "exec")}</div>
-        <p class="v2-poster-stmt" style="font-family:${FONT};font-weight:800;font-size:34px;line-height:1.18;letter-spacing:-0.02em;margin:0;max-width:46ch">${linkifyHtml(execUpdate.text, esc, posterLink)}</p>
+        <p class="v2-poster-stmt" style="font-family:${FONT};font-weight:800;font-size:34px;line-height:1.18;letter-spacing:-0.02em;margin:0;max-width:${whatsNewHtml ? "46ch" : "none"}">${linkifyHtml(execUpdate.text, esc, posterLink)}</p>
       </div>` : ""}
       ${whatsNewHtml ? `
       <div class="v2-band-d-right" style="${execUpdate ? "border-left:2px solid rgba(243,242,242,.45);padding-left:24px" : ""}">${whatsNewHtml}
