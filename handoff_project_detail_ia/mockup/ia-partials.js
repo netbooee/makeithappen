@@ -48,7 +48,7 @@ const MS = [
   { id: 'm4', t: 'Negotiation & Contract', range: '', due: 'No date', status: 'active', tasks: [
     { t: 'Reach out to Intapp for a formal pricing quote.', who: 'TM' } ] },
 ];
-const TEAM = [['SG','Stephanie Godfrey','CFO','#4F6BED'],['MN','Maureen Naughton','CIO','#E5484D'],['TM','Tony Martinez','PMO','#7C5CFC'],['CS','Corey Schneps','Revenue','#10B981'],['TC','Tim Chia','Finance','#64748B'],['MC','Mike Caplan','COO','#4F6BED']];
+const TEAM = [['SG','Sarah Grant','CFO','#4F6BED'],['MN','Morgan Nash','CIO','#E5484D'],['TM','Tony Martinez','PMO','#7C5CFC'],['CS','Casey Shaw','Revenue','#10B981'],['TC','Taylor Cole','Finance','#64748B'],['MC','Max Carter','COO','#4F6BED']];
 const EXT = [['MH','MaryBeth Hernandez','Sales · Intapp','#64748B'],['GL','Gerald Leonard','Account Manager · ADERANT','#7C5CFC']];
 const STAKE = ['Ray Lambert','Michael A. Kaplan','Kimberly E. Lomot','Chandra K. Shih','Michael Papandrea','Eric Weiner','Carl Hessler','Mark Kesslen','Brooke Gillar','Steven Skolnick'];
 
@@ -63,7 +63,7 @@ function projectHeader() {
           <span class="ph-tools">${['edit','copy','dl','ext'].map(k => `<button class="icon-btn">${ICO[k]}</button>`).join('')}</span></div>
         <p class="ph-desc">🎯 This project will evaluate and shortlist next-generation time entry solutions that incorporate AI to improve efficiency in the work-to-bill cycle, and improve partner satisfaction. The goal is to identify one viable vendor.</p>
         <div class="ph-meta">
-          <span class="chip">${ic('user',11)} Stephanie Godfrey</span>
+          <span class="chip">${ic('user',11)} Sarah Grant</span>
           <span class="chip">${ic('cal',11)} Due Aug 31, 2026</span>
           <span class="chip">${ic('checkc',11)} 16/19 done</span>
           <span class="chip context">SP ID: 252</span>
