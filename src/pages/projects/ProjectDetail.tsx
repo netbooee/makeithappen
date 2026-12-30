@@ -9,6 +9,7 @@ import { Avatar, StateTag, StatusChip, TaskMarker, fmtDue, isOverdue, toDateInpu
 import { TaskEditPanel } from "../../components/TaskEditPanel";
 import { exportProjectHtml } from "../../lib/exportHtml";
 import { exportProjectHtmlV2 } from "../../lib/exportHtmlV2";
+import { exportAdvancedStatusHtml } from "../../lib/exportAdvancedStatusHtml";
 import { draftStatusUpdate, generateNextActionsSummary, suggestStatusUpdateEdits } from "../../lib/claude";
 import type { Contact, ProjectMember, StatusUpdate, UpdateType } from "../../lib/types";
 import { LinkifiedText } from "../../components/LinkifiedText";
@@ -466,6 +467,14 @@ export function ProjectDetail() {
                     onClick={() => { setExportMenuOpen(false); exportProjectHtmlV2(project, data.contacts, all.user.feedbackEmail ?? "", workspace === "work" ? "Work" : "Personal"); }}
                   >
                     Export status
+                  </button>
+                  <button
+                    className="btn btn-ghost"
+                    style={{ justifyContent: "flex-start", width: "100%", fontSize: 12.5, padding: "7px 10px", whiteSpace: "nowrap" }}
+                    title="Download self-contained HTML report with a one-page Executive view and a filterable team view"
+                    onClick={() => { setExportMenuOpen(false); exportAdvancedStatusHtml(project, data.contacts, all.user.feedbackEmail ?? "", workspace === "work" ? "Work" : "Personal"); }}
+                  >
+                    Export Advanced Status
                   </button>
                 </div>
               )}
