@@ -3,6 +3,8 @@
  * handoff, as a second, independent, self-contained HTML export. Deliberately does NOT import
  * from exportHtml.ts (the v1 export) — the two files are meant to be maintained independently,
  * so small helpers (esc, budget/date parsing, RAG styling, isSubtaskComplete) are duplicated here.
+ * Those pure helpers and the design tokens are exported for exportAdvancedStatusHtml.ts, which
+ * shares this design system; changing one changes both reports.
  */
 import type { Contact, DecisionStatus, Milestone, Project, Subtask, SubtaskStatus } from "./types";
 import { safeHref } from "./safeUrl";
@@ -13,7 +15,7 @@ import { applyManualOrder } from "./manualOrder";
 import { linkifyHtml, linksAsPlainText } from "./linkify";
 
 /* ── Design tokens (Modernist, from the handoff's styles.css + README RAG additions) ───────── */
-const C = {
+export const C = {
   bg: "#f3f2f2",
   text: "#201e1d",
   accent: "#ec3013",
@@ -31,7 +33,7 @@ const C = {
   n900: "#2d2b2b",
 };
 
-const RAG: Record<"green" | "amber" | "red", { swatch: string; text: string; label: string; caption: string }> = {
+export const RAG: Record<"green" | "amber" | "red", { swatch: string; text: string; label: string; caption: string }> = {
   green: { swatch: "#157f4a", text: "#106039", label: "Green", caption: "On track" },
   amber: { swatch: "#e0900a", text: "#8a5200", label: "Amber", caption: "At risk" },
   red:   { swatch: C.accent,  text: C.accent700, label: "Red",   caption: "Off track" },
@@ -40,7 +42,7 @@ const RAG: Record<"green" | "amber" | "red", { swatch: string; text: string; lab
 const FONT = "'Archivo', system-ui, sans-serif";
 
 /* ── Duplicated small helpers (self-contained on purpose — see file header) ────────────────── */
-function esc(s: string | undefined | null): string {
+export function esc(s: string | undefined | null): string {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -49,14 +51,14 @@ function esc(s: string | undefined | null): string {
     .replace(/'/g, "&#39;");
 }
 
-function initialsOf(name: string): string {
+export function initialsOf(name: string): string {
   return name.trim().split(/\s+/).map((w) => w[0] ?? "").join("").slice(0, 2).toUpperCase();
 }
 
 /** Renders free-text notes fields (bold/italic, links, lists, tables, headings) as their
  *  final displayed HTML rather than showing the raw Markdown source — same feature set as
  *  v1's mdNotes, duplicated here per the file header's self-contained convention. */
-function mdText(s: string): string {
+export function mdText(s: string): string {
   const inline = (t: string) =>
     esc(t)
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, label, url) =>
@@ -174,14 +176,14 @@ function parseBudgetNum(val: string | undefined): number | null {
   if (m) return parseFloat(m[1]) * 1_000_000;
   const n = parseFloat(c); return isNaN(n) ? null : n;
 }
-function formatBudget(val: string | undefined): string {
+export function formatBudget(val: string | undefined): string {
   const n = parseBudgetNum(val);
   if (n === null) return val ? esc(val) : "—";
   if (n >= 1_000_000) return `$${+(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `$${+(n / 1_000).toFixed(1)}K`;
   return `$${Math.round(n)}`;
 }
-function remainingBudget(total: string | undefined, spent: string | undefined): { fmt: string; negative: boolean } {
+export function remainingBudget(total: string | undefined, spent: string | undefined): { fmt: string; negative: boolean } {
   const t = parseBudgetNum(total), s = parseBudgetNum(spent);
   if (t === null || s === null) return { fmt: "—", negative: false };
   const r = t - s, abs = Math.abs(r);
@@ -190,7 +192,7 @@ function remainingBudget(total: string | undefined, spent: string | undefined): 
 }
 
 const _MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-function parseExportDate(str: string | undefined): Date | null {
+export function parseExportDate(str: string | undefined): Date | null {
   if (!str || str === "No date" || str === "Not set") return null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
     const [y, mo, d] = str.split("-").map(Number);
@@ -203,7 +205,7 @@ function parseExportDate(str: string | undefined): Date | null {
   }
   return null;
 }
-function daysRemaining(due: string | undefined): string {
+export function daysRemaining(due: string | undefined): string {
   if (!due || due === "No date") return "";
   const d = parseExportDate(due);
   if (!d) return "";
@@ -213,11 +215,11 @@ function daysRemaining(due: string | undefined): string {
   return `${diff} days remaining`;
 }
 
-function isSubtaskComplete(s: { done: boolean; taskStatus?: SubtaskStatus }): boolean {
+export function isSubtaskComplete(s: { done: boolean; taskStatus?: SubtaskStatus }): boolean {
   return s.done || s.taskStatus === "completed";
 }
 
-function isExportOverdue(due: string): boolean {
+export function isExportOverdue(due: string): boolean {
   const d = parseExportDate(due);
   if (!d) return false;
   const now = new Date();
@@ -225,27 +227,27 @@ function isExportOverdue(due: string): boolean {
 }
 
 /** "MMM DD" — used for task-row due dates. Falls back to the raw string if unparseable. */
-function fmtDateShort(str: string | undefined): string {
+export function fmtDateShort(str: string | undefined): string {
   const d = parseExportDate(str);
   if (d) return `${_MONTHS[d.getMonth()]} ${d.getDate()}`;
   return str && str !== "No date" && str !== "Not set" ? esc(str) : "";
 }
 /** "MMM DD, YYYY" — used for the Owner/Status/Start/Due meta row. Falls back to the raw string if unparseable. */
-function fmtDateLong(str: string | undefined): string {
+export function fmtDateLong(str: string | undefined): string {
   const d = parseExportDate(str);
   if (d) return `${_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
   return str && str !== "No date" && str !== "Not set" ? esc(str) : "";
 }
 
-const SEV_MATRIX: Record<string, Record<string, string>> = {
+export const SEV_MATRIX: Record<string, Record<string, string>> = {
   low:    { low: "low",    medium: "low",    high: "medium"   },
   medium: { low: "low",    medium: "medium", high: "high"     },
   high:   { low: "medium", medium: "high",   high: "critical" },
 };
 
-const STATUS_LABEL: Record<string, string> = { active: "Active", waiting: "Waiting", hold: "On Hold", complete: "Complete" };
+export const STATUS_LABEL: Record<string, string> = { active: "Active", waiting: "Waiting", hold: "On Hold", complete: "Complete" };
 
-const MILESTONE_STATUS_META: Record<string, { label: string; accent: boolean }> = {
+export const MILESTONE_STATUS_META: Record<string, { label: string; accent: boolean }> = {
   active:   { label: "In progress", accent: true },
   complete: { label: "Complete", accent: false },
   hold:     { label: "On hold", accent: false },
@@ -253,7 +255,7 @@ const MILESTONE_STATUS_META: Record<string, { label: string; accent: boolean }> 
 };
 
 /** Same sort as ProjectDetail.tsx's milestone list & v1's export: soonest-due first, undated last. */
-function toDateInputValue(str: string | undefined): string {
+export function toDateInputValue(str: string | undefined): string {
   if (!str || str === "No date" || str === "Not set") return "";
   if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
   const m = str.match(/^(\w{3})\s+(\d{1,2})(?:[,\s]+(\d{4}))?$/);
@@ -269,7 +271,7 @@ function toDateInputValue(str: string | undefined): string {
 /** Manual `milestone.subtaskOrder` on top, falling back to the same default ordering as
  *  exportHtml.ts (v1): not-done before done, then soonest-due-first within each group, undated
  *  last. Uses raw `.done` (not isSubtaskComplete) to match v1 exactly. */
-function sortSubtasksLikeV1(subtasks: Subtask[], order: string[] | undefined): Subtask[] {
+export function sortSubtasksLikeV1(subtasks: Subtask[], order: string[] | undefined): Subtask[] {
   return applyManualOrder(subtasks, order, (a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
     const da = parseExportDate(a.due), db = parseExportDate(b.due);
@@ -279,7 +281,7 @@ function sortSubtasksLikeV1(subtasks: Subtask[], order: string[] | undefined): S
     return da.getTime() - db.getTime();
   });
 }
-function sortMilestones(milestones: Milestone[], order: string[] | undefined): Milestone[] {
+export function sortMilestones(milestones: Milestone[], order: string[] | undefined): Milestone[] {
   return applyManualOrder(milestones, order, (a, b) => {
     const da = toDateInputValue(a.due), db = toDateInputValue(b.due);
     if (!da && !db) return 0;
@@ -297,7 +299,7 @@ function chipOutline(label: string, color?: string): string {
   return `<span style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border:1px solid ${C.divider}${color ? `;color:${color}` : ""}">${esc(label)}</span>`;
 }
 
-function dateRangeCopy(m: Milestone): string {
+export function dateRangeCopy(m: Milestone): string {
   if (!m.due || m.due === "No date") return "Dates to be set";
   return m.start ? `${esc(m.start)} – ${esc(m.due)}` : esc(m.due);
 }

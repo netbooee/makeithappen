@@ -62,8 +62,8 @@ export function Help() {
               Tasks, the project's "Coming up next" section, and exported reports.
             </li>
             <li>
-              Log a status update on the project, then try <b>Export view</b> or <b>Export status</b> at the top
-              of the project page to generate a shareable, client-ready report.
+              Log a status update on the project, then try <b>Export view</b>, <b>Export status</b> or{" "}
+              <b>Export Advanced Status</b> at the top of the project page to generate a shareable, client-ready report.
             </li>
           </ol>
         </HelpSection>
@@ -75,7 +75,7 @@ export function Help() {
           </p>
           <p style={{ margin: "0 0 10px" }}>
             Milestones default to soonest-due-first. Move one with the up/down arrows to set a manual order —
-            that override sticks and carries through to the projects grid and both HTML exports.
+            that override sticks and carries through to the projects grid and all the HTML exports.
           </p>
           <p style={{ margin: 0 }}>
             The right-hand rail (Stakeholders, Internal Team, External Team, Resources) holds people and links
